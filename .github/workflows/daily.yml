@@ -1,0 +1,25 @@
+# Everyday Agents 每日自动采集 + 重新生成网站
+# 说明：这个工作流每天跑一次，先尝试采集新用例，再重新生成静态站，
+#       最后把数据变更提交回仓库。仓库连上 Cloudflare Pages 后，
+#       每次提交都会自动触发一次部署，网站随之更新。
+# 费用：公开仓库的 GitHub Actions 免费不限分钟；私有仓库 Free 计划每月有免费额度，
+#       本工作流每天只跑几分钟，远在额度内。
+
+name: daily-collect-and-build
+
+on:
+  # 定时触发：UTC 23:23 = 北京时间次日 07:23（避开整点，GitHub 整点最拥堵、容易延迟）
+  schedule:
+    - cron: '23 23 * * *'
+  # 手动触发：站长在 GitHub 的 Actions 页面点「Run workflow」也能随时跑一次
+  workflow_dispatch:
+
+# 允许工作流把变更提交回仓库（commit 数据文件需要写权限）
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      # 1) 
