@@ -12,9 +12,9 @@ import { fileURLToPath} from 'node:url';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
 
-// 站点正式上线后，把这里改成真实地址（例如 https://everyday-agents.pages.dev 或自有域名）。
+// 站点正式上线后，把这里改成真实地址（例如 https://everyday-agents.faneizn.workers.dev 或自有域名）。
 // 只影响 sitemap.xml 和页面里的 canonical 链接，不影响页面打开。
-const SITE_URL = (process.env.SITE_URL || 'https://everyday-agents.pages.dev').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://everyday-agents.faneizn.workers.dev').replace(/\/$/, '');
 const SITE_NAME = 'Everyday Agents';
 const TAGLINE = '不会写代码，也能让 AI Agent 替你干活——真实的人、用现成的 Agent、办成的真实事情。看完就能照着做。';
 
