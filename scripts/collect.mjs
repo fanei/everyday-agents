@@ -289,8 +289,8 @@ return;
 
 const merged = [...cases,...added];
 writeFileSync(casesPath, JSON.stringify(merged, null, 2) + '\n');
-const daily5 = [...merged].sort((a, b) => (a.date < b.date? 1: -1)).slice(0, 5).map((c) => c.slug);
-writeFileSync(daily5Path, JSON.stringify(daily5, null, 2) + '\n');
+const daily5Slugs = [...merged].sort((a, b) => (a.date < b.date? 1: -1)).slice(0, 5).map((c) => c.slug);
+writeFileSync(daily5Path, JSON.stringify({ date: todayShanghai(), slugs: daily5Slugs }, null, 2) + '\n');
 console.log(`[collect] 已写入 ${added.length} 条新用例，Daily 5 已更新。`);
 }
 
