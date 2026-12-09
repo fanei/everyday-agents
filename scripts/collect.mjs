@@ -147,8 +147,14 @@ const prompt = `你是一个中文编辑，为网站「Everyday Agents」整理�
 帖子来源：${candidate.sourceName}
 帖子正文：${candidate.text || '（无正文，仅标题）'}`;
 
-const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-const res = await fetch(url, {
+// 模型按顺序尝试：前一个被下线（404）就自动换下一个。
+// 2026-12 核对：gemini-2.0-flash 已于 2026-06-01 关停、gemini-2.5-flash 于
+// 2026-12-01 关停；现行免费层可用 gemini-3.5-flash-lite / gemini-3.8-flash。
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+let res = null;
+for (const model of MODELS) {
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+res = await fetch(url, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json'},
 body: JSON.stringify({
@@ -156,8 +162,15 @@ contents: [{ parts: [{ text: prompt}]}],
 generationConfig: { temperature: 0.4, responseMimeType: 'application/json'},
 }),
 });
-if (!res.ok) {
-console.log(`[collect] Gemini 调用失败（HTTP ${res.status}），跳过该候选。`);
+if (res.ok) break;
+if (res.status === 404 || res.status === 400) {
+console.log(`[collect] 模型 ${model} 不可用（HTTP ${res.status}），尝试下一个。`);
+continue;
+}
+break;
+}
+if (!res || !res.ok) {
+console.log(`[collect] Gemini 调用失败（HTTP ${res ? res.status : '无响应'}），跳过该候选。`);
 return null;
 }
 const data = await res.json();
