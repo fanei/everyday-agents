@@ -225,6 +225,8 @@ return;
 const added = [];
 for (const c of candidates) {
 if (added.length >= MAX_NEW_PER_DAY) break;
+// 免费层限速约 10 次/分钟：调用间隔 7 秒，避免触发 429
+if (candidates.indexOf(c) > 0) await new Promise((r) => setTimeout(r, 7000));
 const drafted = await draftCase(c);
 if (!drafted) continue;
 if (existingSlugs.has(drafted.slug)) drafted.slug = `${drafted.slug}-${todayShanghai().replaceAll('-', '')}`;
