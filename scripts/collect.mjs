@@ -68,10 +68,11 @@ return hit / Math.min(wa.size, wb.size) > 0.6;
 // ---------- 1) 抓取候选 ----------
 
 async function fetchHackerNews() {
-const queries = ['ChatGPT helped me', 'used ChatGPT to', 'Claude AI workflow', 'AI agent automated', 'Gemini helped', 'Grok AI helped'];
+const queries = ['ChatGPT helped me', 'ChatGPT saved me', 'used ChatGPT to', 'Claude helped me', 'AI agent workflow', 'automated my workflow AI', 'Gemini helped me', 'Grok helped me'];
+const since = Math.floor(Date.now() / 1000) - 30 * 24 * 3600;
 const out = [];
 for (const q of queries) {
-const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=15`;
+const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=15&numericFilters=${encodeURIComponent('created_at_i>' + since)}`;
 try {
 const res = await fetch(url, { headers: { 'User-Agent': UA}});
 if (!res.ok) continue;
@@ -87,6 +88,21 @@ sourceName: 'Hacker News',
 }
 } catch { /* 单个来源失败不影响其他来源 */}
 }
+try {
+const askUrl = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent('AI agent')}&tags=ask_hn&hitsPerPage=20&numericFilters=${encodeURIComponent('created_at_i>' + since)}`;
+const res = await fetch(askUrl, { headers: { 'User-Agent': UA } });
+if (res.ok) {
+const data = await res.json();
+for (const h of data.hits || []) {
+out.push({
+title: h.title || '',
+text: (h.story_text || '').replace(/<[^>]+>/g, ' ').slice(0, 1500),
+url: `https://news.ycombinator.com/item?id=${h.objectID}`,
+sourceName: 'Hacker News Ask HN',
+});
+}
+}
+} catch { /* 补充来源失败不影响主来源 */ }
 return out;
 }
 
@@ -122,12 +138,29 @@ if (DEV_WORDS.some((w) => hay.includes(w))) return false;
 return true;
 }
 
+
+// 候选正文太短时，抓取链接页面的可见文字补全（供模型判断），失败则保留原样
+async function enrichText(c) {
+if (c.text && c.text.length > 200) return c;
+try {
+const ctrl = new AbortController();
+const timer = setTimeout(() => ctrl.abort(), 8000);
+const res = await fetch(c.url, { headers: { 'User-Agent': UA }, signal: ctrl.signal, redirect: 'follow' });
+clearTimeout(timer);
+if (!res.ok) return c;
+const html = await res.text();
+const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000);
+if (text.length > (c.text || '').length) c.text = text;
+} catch { /* 抓不到就用标题判断 */ }
+return c;
+}
+
 // ---------- 2) 用 Gemini 起草一条用例 ----------
 
 async function draftCase(candidate) {
 const prompt = `你是一个中文编辑，为网站「Everyday Agents」整理用例。这个网站只收录普通人/非程序员用现成 AI Agent 办成真实事情的案例（办公、找工作、学习带娃、生活、做内容、小生意、钱与账、文件处理等日常场景），不收编程开发、工具测评、广告和纯观点帖。
 
-下面是一篇公开帖子。请先判断：它是不是「某个真人实际用 AI Agent 办成了一件具体日常事情」的真实案例？
+下面是一篇公开帖子。请先判断：它是不是「某个真人实际用 AI Agent 办成了一件具体日常事情」的真实案例？判断标准从宽：只要帖子里有真人把一件具体日常事（哪怕很小）交给了 Agent 并得到了结果，就算合格；只有纯讨论、提问、测评、编程开发、广告才不合格。
 - 如果不是（例如只是讨论、提问、测评、编程相关、信息太少），只输出 {"skip":true}
 - 如果是，请用你自己的中文原创改写（不要照抄原文句子），输出一个 JSON 对象，字段如下：
 {
@@ -209,7 +242,7 @@ const daily5Path = join(ROOT, 'data/daily5.json');
 const cases = loadJson(casesPath, []);
 console.log(`[collect] 现有用例 ${cases.length} 条。`);
 
-const raw = [...(await fetchHackerNews()),...(await fetchReddit())];
+const raw = [...(await fetchHackerNews())]; // Reddit 对数据中心 IP 封禁严重，暂不使用
 console.log(`[collect] 抓到原始候选 ${raw.length} 条。`);
 
 const existingUrls = new Set(cases.map((c) => c.source));
@@ -240,6 +273,7 @@ for (const c of candidates) {
 if (added.length >= MAX_NEW_PER_DAY) break;
 // 免费层限速约 10 次/分钟：调用间隔 7 秒，避免触发 429
 if (candidates.indexOf(c) > 0) await new Promise((r) => setTimeout(r, 7000));
+await enrichText(c);
 const drafted = await draftCase(c);
 if (!drafted) continue;
 if (existingSlugs.has(drafted.slug)) drafted.slug = `${drafted.slug}-${todayShanghai().replaceAll('-', '')}`;
