@@ -46,7 +46,8 @@ return JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const cases = loadJson('data/cases.json');
 let daily5 = { slugs: []};
 if (existsSync(join(ROOT, 'data/daily5.json'))) daily5 = loadJson('data/daily5.json');
-const daily5Cases = daily5.slugs.map((s) => cases.find((c) => c.slug === s)).filter(Boolean);
+const daily5Slugs = Array.isArray(daily5)? daily5: (daily5.slugs || []);
+const daily5Cases = daily5Slugs.map((s) => cases.find((c) => c.slug === s)).filter(Boolean);
 const daily5Show = daily5Cases.length? daily5Cases: cases.slice(0, 5);
 
 // ---------- 通用页面骨架 ----------
