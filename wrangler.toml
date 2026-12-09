@@ -1,0 +1,8 @@
+# Everyday Agents — Cloudflare Workers 静态资源部署配置（免费版）
+# Cloudflare 后台「构建命令」填 node build.mjs，「部署命令」保持 npx wrangler deploy 即可。
+# 本文件告诉 wrangler：把 build.mjs 生成的 dist/ 目录作为静态网站发布。
+name = "everyday-agents"
+compatibility_date = "2026-12-09"
+
+[assets]
+directory = "./dist"
