@@ -33,6 +33,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const apiKey = process.env.GEMINI_API_KEY || '';
+let preferredModel = 0; // 记住上次成功的模型，后续候选优先用它
 
 const CATEGORIES = ['办公文档', '找工作', '学习带娃', '生活管家', '做内容', '小生意', '钱与账', '文件处理'];
 const TOOLS = ['ChatGPT', 'Claude', 'Manus', 'Gemini', 'Grok', 'Muse'];
@@ -185,7 +186,8 @@ const prompt = `你是一个中文编辑，为网站「Everyday Agents」整理�
 // 2026-12-01 关停；现行免费层可用 gemini-3.5-flash-lite / gemini-3.8-flash。
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
 let res = null;
-for (const model of MODELS) {
+const ordered = [...MODELS.slice(preferredModel), ...MODELS.slice(0, preferredModel)];
+for (const model of ordered) {
 const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 res = await fetch(url, {
 method: 'POST',
@@ -195,9 +197,10 @@ contents: [{ parts: [{ text: prompt}]}],
 generationConfig: { temperature: 0.4, responseMimeType: 'application/json'},
 }),
 });
-if (res.ok) break;
-if (res.status === 404 || res.status === 400) {
-console.log(`[collect] 模型 ${model} 不可用（HTTP ${res.status}），尝试下一个。`);
+if (res.ok) { preferredModel = MODELS.indexOf(model); break; }
+if ([404, 400, 429, 500, 503].includes(res.status)) {
+console.log(`[collect] 模型 ${model} 暂不可用（HTTP ${res.status}），换下一个模型重试。`);
+await new Promise((r) => setTimeout(r, 10000));
 continue;
 }
 break;
