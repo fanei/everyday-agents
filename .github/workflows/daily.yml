@@ -22,4 +22,39 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      # 1) 
+      # 1) 把仓库代码拉到运行环境里
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      # 2) 装好 Node.js（生成器是零依赖的纯 Node 脚本，不需要 npm install）
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3) 运行采集脚本：从公开网络找新用例、去重、用免费额度的大模型整理成模板，
+      #    追加到 data/cases.json 并重选 Daily 5。
+      #    GEMINI_API_KEY 从仓库 Secrets 读取（站长在 Settings → Secrets 里添加），
+      #    没配 Key 时脚本会以干跑模式安全退出，不会报错中断后面的步骤。
+      - name: 每日采集新用例
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/collect.mjs
+
+      # 4) 重新生成静态站到 dist/（Cloudflare Pages 部署时也会再跑一遍同样的命令）
+      - name: 生成静态站
+        run: node build.mjs
+
+      # 5) 如果数据有变化（新增了用例），把变更提交回仓库；
+      #    没有变化就跳过，不产生空提交。
+      - name: 提交数据变更
+        run: |
+          git config user.name "everyday-agents-bot"
+          git config user.email "bot@everyday-agents.local"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "今天没有新数据，跳过提交。"
+          else
+            git commit -m "每日采集：更新用例数据 $(date -u +%F)"
+            git push
+          fi
