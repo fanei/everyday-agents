@@ -16,6 +16,10 @@ const DIST = join(ROOT, 'dist');
 // 只影响 sitemap.xml 和页面里的 canonical 链接，不影响页面打开。
 const SITE_URL = (process.env.SITE_URL || 'https://everyday-agents.faneizn.workers.dev').replace(/\/$/, '');
 const SITE_NAME = 'Everyday Agents';
+// Cloudflare Web Analytics token（免费访问统计）：站长在 Cloudflare 后台
+// Analytics & Logs → Web Analytics 添加站点后获得，填在这里即可全站生效；
+// 留空则不加载统计脚本。这个 token 本来就会公开出现在网页源码里，不是密钥。
+const CF_ANALYTICS_TOKEN = '';
 const TAGLINE = '不会写代码，也能让 AI Agent 替你干活——真实的人、用现成的 Agent、办成的真实事情。看完就能照着做。';
 
 // 固定的 8 个生活分类（顺序即首页展示顺序）
@@ -115,8 +119,8 @@ footer.site{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px
 </style>
 <!-- Cloudflare Web Analytics：在 Cloudflare 控制台开通 Web Analytics 后，
 把下面这行脚本的 data-cf-beacon token 换成你自己的 token 即可启用（免费、无 Cookie）。
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "在这里填你的token"}'></script>
 -->
+${CF_ANALYTICS_TOKEN ? `<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF_ANALYTICS_TOKEN}"}'></script>` : ''}
 </head>
 <body>
 <header class="site"><div class="wrap">
