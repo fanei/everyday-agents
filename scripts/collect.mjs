@@ -1,4 +1,4 @@
-// Everyday Agents 每日采集脚本（正式版 v2）
+// Everyday Agents 每日采集脚本（正式版 v3（提产版））
 // ============================================================================
 // 每天自动从公开网络收集「普通人 / 非程序员用 AI Agent 办成的真实事情」，
 // 整理成站内统一模板，追加到 data/cases.json，并重选 Daily 5。
@@ -9,16 +9,18 @@
 //    最贴近本站定位的来源。只收真人实际办成事的帖子；偏编程/开发的
 //    内容直接过滤，保持本站「普通人 / 非程序员」定位。
 // 2) 排序：按「像真人日常案例」的程度给候选打分（正文长度、第一人称、
-//    具体日常词），先评估最有希望的，最多评估 30 条，避免无谓消耗额度。
+//    具体日常词），先评估最有希望的，最多评估 70 条（免费额度约 250 次/天）。
+//    打分以「完成式叙述」（I used X to / helped me 等）为最强信号，
+//    没有完成式叙述的候选分数封顶，避免长篇观点帖挤占评估名额。
 // 3) 去重：按来源链接 + 标题相似度与 data/cases.json 比对。
 // 4) 起草：把候选发给 Gemini 免费层 API（密钥从环境变量 GEMINI_API_KEY
 //    读取，由 GitHub Secrets 注入），按固定 JSON 模板产出一条新用例。
 //    原创改写，不照抄原帖文字；不是真实日常用例的，模型返回 skip 丢弃。
 //    遇到 429/500/503 这类临时错误：同模型退避重试一次，再换下一个模型；
 //    记住上次成功的模型，后续优先用它。
-// 5) 入库：每天最多新增 3 条。每新增一条就立刻写回数据文件（增量保存），
+// 5) 入库：每天最多新增 5 条。每新增一条就立刻写回数据文件（增量保存），
 //    这样即使后面超时或出错，已采到的也不会丢。
-// 6) 时间预算：开始评估新候选前若已运行超过 10 分钟则停下收尾，
+// 6) 时间预算：开始评估新候选前若已运行超过 20 分钟则停下收尾，
 //    保证工作流在合理时间内结束、提交步骤能跑到。
 // 7) Daily 5：按日期取最新 5 条写入 data/daily5.json。
 // 8) 之后由 GitHub Actions 运行 build.mjs 并提交数据变更，
@@ -44,13 +46,13 @@ let preferredModel = 0; // 记住上次成功的模型，后续候选优先用�
 
 const CATEGORIES = ['办公文档', '找工作', '学习带娃', '生活管家', '做内容', '小生意', '钱与账', '文件处理'];
 const TOOLS = ['ChatGPT', 'Claude', 'Manus', 'Gemini', 'Grok', 'Muse'];
-const MAX_NEW_PER_DAY = 3;
-const MAX_EVAL_PER_DAY = 30; // 每天最多评估的候选数（免费额度与时长双保险）
-const TIME_BUDGET_MS = 10 * 60 * 1000; // 超过则不再开始评估新候选
+const MAX_NEW_PER_DAY = 5; // 每天最多新增 5 条（站长要求提高产量）
+const MAX_EVAL_PER_DAY = 70; // 每天最多评估的候选数（免费额度约 250 次/天，留足重试余量）
+const TIME_BUDGET_MS = 20 * 60 * 1000; // 超过则不再开始评估新候选（公开仓库 Actions 免费不限分钟）
 const UA = 'EverydayAgentsBot/1.0 (daily public-post collector; contact via GitHub repo fanei/everyday-agents)';
 
 // 偏编程/开发的关键词：命中则过滤（本站只收普通人日常场景）
-const DEV_WORDS = ['github', 'programming', 'coding', 'developer', 'software engineer', ' api ', 'sdk', 'open source repo', 'pull request', 'debug', 'javascript', 'python script', 'leetcode', 'devops'];
+const DEV_WORDS = ['github', 'programming', 'coding', 'developer', 'software engineer', ' api ', 'sdk', 'open source repo', 'pull request', 'debug', 'javascript', 'python script', 'leetcode', 'devops', 'claude code', 'vibecod', 'vibe cod', 'coding agent', 'copilot', 'codex', 'cursor ai'];
 const TOOL_WORDS = ['chatgpt', 'claude', 'gemini', 'grok', 'manus', 'ai agent', 'ai assistant', 'gpt-'];
 // 日常生活信号词：命中越多越像真人日常案例（用于候选排序）
 const EVERYDAY_WORDS = ['spreadsheet', 'invoice', 'resume', 'cv ', 'meal', 'recipe', 'shopping', 'budget', 'expense', 'email', 'meeting', 'homework', 'kids', 'mom', 'wife', 'husband', 'family', 'trip', 'travel', 'flight', 'contract', 'tax', 'bill', 'rent', 'job', 'interview', 'notes', 'pdf', 'photo', 'receipt', 'subscription', 'calendar', 'workout', 'diet', 'gift', 'wedding', 'school', 'teacher', 'small business', 'shop', 'customer'];
@@ -94,11 +96,11 @@ async function hnSearch(query, tags, hitsPerPage, since) {
 }
 
 async function fetchHackerNews() {
-  const since = Math.floor(Date.now() / 1000) - 30 * 24 * 3600; // 只抓近 30 天
+  const since = Math.floor(Date.now() / 1000) - 45 * 24 * 3600; // 近 45 天：HN 日常案例稀少，窗口太短池子不够
   const out = [];
 
   // 故事帖：标题里带「helped me / used ... to」这类真人叙述的优先
-  const storyQueries = ['ChatGPT helped me', 'ChatGPT saved me', 'used ChatGPT to', 'Claude helped me', 'AI agent workflow', 'automated my workflow AI', 'Gemini helped me', 'Grok helped me'];
+  const storyQueries = ['ChatGPT helped me', 'ChatGPT saved me', 'used ChatGPT to', 'Claude helped me', 'AI agent workflow', 'automated my workflow AI', 'Gemini helped me', 'Grok helped me', 'AI helped me', 'I used AI to', 'ChatGPT planned', 'AI agent booked', 'used Claude to write', 'ChatGPT for my family', 'AI tutor', 'Manus agent task'];
   for (const q of storyQueries) {
     try {
       for (const h of await hnSearch(q, 'story', 15, since)) {
@@ -125,7 +127,7 @@ async function fetchHackerNews() {
   } catch { /* 补充来源失败不影响主来源 */ }
 
   // 评论：真人在评论里讲「我用 X 办成了某事」，正文即案例本身
-  const commentQueries = ['I used ChatGPT to', 'ChatGPT helped me', 'I used Claude to', 'used AI to', 'AI saved me', 'my mom ChatGPT', 'ChatGPT for my'];
+  const commentQueries = ['I used ChatGPT to', 'ChatGPT helped me', 'I used Claude to', 'used AI to', 'AI saved me', 'my mom ChatGPT', 'ChatGPT for my', 'ChatGPT spreadsheet', 'ChatGPT resume', 'Claude helped me write', 'Gemini helped me', 'AI agent for my', 'ChatGPT meal plan', 'ChatGPT budget', 'used Claude to', 'my wife ChatGPT', 'ChatGPT homework', 'ChatGPT contract', 'my dad ChatGPT', 'my parents ChatGPT', 'ChatGPT helped my', 'AI planned my trip', 'used Gemini to', 'ChatGPT translated', 'AI helped me write', 'ChatGPT itinerary', 'my kid ChatGPT', 'ChatGPT cover letter', 'AI booked my'];
   for (const q of commentQueries) {
     try {
       for (const h of await hnSearch(q, 'comment', 15, since)) {
@@ -153,13 +155,35 @@ function looksLikeEverydayCase(c) {
 }
 
 // 候选打分：越像「真人把日常事交给 Agent 办成」分越高，优先评估
+// 关键信号是「完成式叙述」：I used X to / helped me / saved me / I asked ... to
+// 这类句式；长篇观点帖即使有第一人称和日常词，也不是案例，要压下去。
+const DONE_PATTERNS = [
+  /\bi (used|asked|got)\b[^.]{0,50}\b(chatgpt|claude|gemini|grok|manus)\b/i,
+  /\b(chatgpt|claude|gemini|grok|manus)\b[^.]{0,40}\b(helped|saved|wrote|made|generated|created|planned|drafted|summarized|summarised|translated|organized|organised|booked|found)\b/i,
+  /\b(helped me|saved me)\b/i,
+  /\bi use (ai|chatgpt|claude|gemini|grok)\b[^.]{0,40}\bto\b/i,
+  /\b(successfully used|used an agent|agent helped)\b[\s\S]{0,80}\b(booked|planned|trip|flight|hotel|table|dinner)\b/i,
+  /\b(meal plan|spreadsheet|resume|budget|itinerary|shopping list)\b[^.]{0,40}\b(chatgpt|claude|gemini|ai)\b/i,
+];
+const OPINION_WORDS = ['i think', 'i believe', 'should be', 'in my opinion', 'the problem with', 'will replace', 'is going to', 'the future of', 'regulation', 'society', 'politics', 'election', 'starship', 'spacex', 'openai trails', 'revenue'];
 function candidateScore(c) {
   const hay = `${c.title} ${c.text}`.toLowerCase();
+  const text = (c.text || '').toLowerCase();
   let score = 0;
-  score += Math.min((c.text || '').length, 1500) / 100; // 有正文可判断
-  if (/\b(i|my|we|our)\b/.test(hay)) score += 3; // 第一人称真人叙述
+  score += Math.min((c.text || '').length, 1500) / 200; // 有正文可判断（权重降低，长帖不再占便宜）
+  if (/\b(i|my|we|our)\b/.test(hay)) score += 2; // 第一人称真人叙述
   for (const w of EVERYDAY_WORDS) if (hay.includes(w)) score += 1;
-  if (c.sourceName.includes('评论')) score += 2; // 评论多为亲身经历
+  if (c.sourceName.includes('评论')) score += 1; // 评论多为亲身经历
+  for (const p of DONE_PATTERNS) if (p.test(text)) score += 6; // 完成式叙述：最强信号
+  for (const w of OPINION_WORDS) if (hay.includes(w)) score -= 3; // 观点/新闻帖压下去
+  if (/\b(i agree|i disagree|i think|i believe|in my opinion|honestly,? the whole)\b/.test(text)) score -= 8;
+  if (/\bi used to\b/.test(text)) score -= 5; // 「以前用过」是习惯回忆，不是办成事的案例 // 纯表态评论不是案例
+  if (/^show hn/i.test(c.title)) score -= 4; // Show HN 多为开发者自荐产品
+  if (/\b(self-host|local model|open weights|fine-tun|llama|ollama)\b/.test(hay)) score -= 4; // 本地模型折腾偏技术
+  // 分层封顶：没有完成式叙述的候选，分数再高也不进第一梯队，
+  // 避免长篇观点帖靠日常词堆分挤占评估名额（2026-12-10 干跑实测的教训）
+  const hasDone = DONE_PATTERNS.some((p) => p.test(text));
+  if (!hasDone) score = Math.min(score, 8);
   return score;
 }
 
@@ -210,7 +234,7 @@ async function draftCase(candidate, stats) {
   // 模型被下线（404/400）直接换下一个。
   // 2026-12 核对：gemini-2.0-flash 已于 2026-06-01 关停、gemini-2.5-flash 于
   // 2026-12-01 关停；现行免费层可用 gemini-3.5-flash-lite / gemini-3.8-flash。
-  const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']; // 3.8 判断与写作质量更好，放首位；503 时自动退避换模型
   const ordered = [...MODELS.slice(preferredModel), ...MODELS.slice(0, preferredModel)];
   let res = null;
   outer:
@@ -314,7 +338,7 @@ async function main() {
   console.log(`[collect] 过滤+去重后候选 ${candidates.length} 条（已按日常案例可能性排序）。`);
 
   if (dryRun) {
-    for (const c of candidates.slice(0, 10)) console.log(` - [${c.sourceName}] (分 ${candidateScore(c).toFixed(1)}) ${c.title} (${c.url})`);
+    for (const c of candidates.slice(0, 15)) console.log(` - [${c.sourceName}] (分 ${candidateScore(c).toFixed(1)}) ${c.title} (${c.url})\n   ${(c.text || '').slice(0, 160)}`);
     console.log('[collect] 干跑完成 ✅ 没有调用模型、没有修改文件。');
     return;
   }
