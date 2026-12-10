@@ -19,7 +19,7 @@ const SITE_NAME = 'Everyday Agents';
 // Cloudflare Web Analytics token（免费访问统计）：站长在 Cloudflare 后台
 // Analytics & Logs → Web Analytics 添加站点后获得，填在这里即可全站生效；
 // 留空则不加载统计脚本。这个 token 本来就会公开出现在网页源码里，不是密钥。
-const CF_ANALYTICS_TOKEN = '';
+const CF_ANALYTICS_TOKEN = '62e0f18472ec449bb0dcb724f88d9c8e';
 const TAGLINE = '不会写代码，也能让 AI Agent 替你干活——真实的人、用现成的 Agent、办成的真实事情。看完就能照着做。';
 
 // 固定的 8 个生活分类（顺序即首页展示顺序）
