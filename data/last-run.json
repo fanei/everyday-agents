@@ -1,0 +1,15 @@
+{
+  "ranAt": "2026-12-11T12:22:31.956Z",
+  "date": "2026-12-11",
+  "status": "ok",
+  "candidates": 334,
+  "evaluated": 90,
+  "skipped": 88,
+  "modelErrors": 4,
+  "invalid": 0,
+  "added": 2,
+  "addedTitles": [
+    "用Claude自制外语动词学习表",
+    "用AI过滤冗余搜索结果精准寻找硬件"
+  ]
+}

@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "slugs": [
+    "ai-agent-hardware-component-filtering",
+    "create-romanian-verb-charts-for-kid",
     "chatgpt-pokemon-guide",
     "chatgpt-customer-outreach-and-email",
-    "chatgpt-clone-solitaire-game",
-    "claude-resume-interactive-movie",
-    "baking-substitute-ingredients-chatgpt"
+    "chatgpt-clone-solitaire-game"
   ]
 }
