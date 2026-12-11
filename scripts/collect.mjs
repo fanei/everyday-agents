@@ -1,4 +1,4 @@
-// Everyday Agents 每日采集脚本（正式版 v3（提产版））
+// Everyday Agents 每日采集脚本（正式版 v4（扩源版））
 // ============================================================================
 // 每天自动从公开网络收集「普通人 / 非程序员用 AI Agent 办成的真实事情」，
 // 整理成站内统一模板，追加到 data/cases.json，并重选 Daily 5。
@@ -47,21 +47,29 @@ let preferredModel = 0; // 记住上次成功的模型，后续候选优先用�
 const CATEGORIES = ['办公文档', '找工作', '学习带娃', '生活管家', '做内容', '小生意', '钱与账', '文件处理'];
 const TOOLS = ['ChatGPT', 'Claude', 'Manus', 'Gemini', 'Grok', 'Muse'];
 const MAX_NEW_PER_DAY = 5; // 每天最多新增 5 条（站长要求提高产量）
-const MAX_EVAL_PER_DAY = 70; // 每天最多评估的候选数（免费额度约 250 次/天，留足重试余量）
-const TIME_BUDGET_MS = 20 * 60 * 1000; // 超过则不再开始评估新候选（公开仓库 Actions 免费不限分钟）
+const MAX_EVAL_PER_DAY = 90; // 每天最多评估的候选数（免费额度约 250 次/天，留足重试余量）
+const TIME_BUDGET_MS = 25 * 60 * 1000; // 超过则不再开始评估新候选（公开仓库 Actions 免费不限分钟）
 const UA = 'EverydayAgentsBot/1.0 (daily public-post collector; contact via GitHub repo fanei/everyday-agents)';
 
 // 偏编程/开发的关键词：命中则过滤（本站只收普通人日常场景）
 const DEV_WORDS = ['github', 'programming', 'coding', 'developer', 'software engineer', ' api ', 'sdk', 'open source repo', 'pull request', 'debug', 'javascript', 'python script', 'leetcode', 'devops', 'claude code', 'vibecod', 'vibe cod', 'coding agent', 'copilot', 'codex', 'cursor ai'];
 const TOOL_WORDS = ['chatgpt', 'claude', 'gemini', 'grok', 'manus', 'ai agent', 'ai assistant', 'gpt-'];
 // 日常生活信号词：命中越多越像真人日常案例（用于候选排序）
-const EVERYDAY_WORDS = ['spreadsheet', 'invoice', 'resume', 'cv ', 'meal', 'recipe', 'shopping', 'budget', 'expense', 'email', 'meeting', 'homework', 'kids', 'mom', 'wife', 'husband', 'family', 'trip', 'travel', 'flight', 'contract', 'tax', 'bill', 'rent', 'job', 'interview', 'notes', 'pdf', 'photo', 'receipt', 'subscription', 'calendar', 'workout', 'diet', 'gift', 'wedding', 'school', 'teacher', 'small business', 'shop', 'customer'];
+const EVERYDAY_WORDS = ['spreadsheet', 'invoice', 'resume', 'cv ', 'meal', 'recipe', 'shopping', 'budget', 'expense', 'email', 'meeting', 'homework', 'kids', 'mom', 'wife', 'husband', 'family', 'trip', 'travel', 'flight', 'contract', 'tax', 'bill', 'rent', 'job', 'interview', 'notes', 'pdf', 'photo', 'receipt', 'subscription', 'calendar', 'workout', 'diet', 'gift', 'wedding', 'school', 'teacher', 'small business', 'shop', 'customer', 'landlord', 'refund', 'grandma', 'grandmother', 'parents', 'elderly', 'negotiate', 'insurance', 'mortgage', 'visa', 'passport', 'doctor', 'dentist', 'vet', 'dog', 'cat'];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function loadJson(p, fallback) {
   if (!existsSync(p)) return fallback;
   return JSON.parse(readFileSync(p, 'utf8'));
+}
+
+// 每次正式运行都写一份运行记录到 data/last-run.json（哪怕零产出），
+// 工作流据此每次都会提交，站长/Muse 可从提交记录直接看出「跑没跑、采了几条」。
+function writeLastRun(obj) {
+  try {
+    writeFileSync(join(ROOT, 'data', 'last-run.json'), JSON.stringify({ ranAt: new Date().toISOString(), date: todayShanghai(), ...obj }, null, 2) + '\n');
+  } catch { /* 记录写失败不影响采集本身 */ }
 }
 
 function todayShanghai() {
@@ -96,18 +104,19 @@ async function hnSearch(query, tags, hitsPerPage, since) {
 }
 
 async function fetchHackerNews() {
-  const since = Math.floor(Date.now() / 1000) - 45 * 24 * 3600; // 近 45 天：HN 日常案例稀少，窗口太短池子不够
+  const since = Math.floor(Date.now() / 1000) - 120 * 24 * 3600; // 近 120 天：日常案例不怕旧（去重防重复），排序给新帖加分，旧帖作后备池（v4 扩源）
   const out = [];
 
   // 故事帖：标题里带「helped me / used ... to」这类真人叙述的优先
-  const storyQueries = ['ChatGPT helped me', 'ChatGPT saved me', 'used ChatGPT to', 'Claude helped me', 'AI agent workflow', 'automated my workflow AI', 'Gemini helped me', 'Grok helped me', 'AI helped me', 'I used AI to', 'ChatGPT planned', 'AI agent booked', 'used Claude to write', 'ChatGPT for my family', 'AI tutor', 'Manus agent task'];
+  const storyQueries = ['ChatGPT helped me', 'ChatGPT saved me', 'used ChatGPT to', 'Claude helped me', 'AI agent workflow', 'automated my workflow AI', 'Gemini helped me', 'Grok helped me', 'AI helped me', 'I used AI to', 'ChatGPT planned', 'AI agent booked', 'used Claude to write', 'ChatGPT for my family', 'AI tutor', 'Manus agent task', 'ChatGPT for my business', 'AI for my small business', 'ChatGPT wedding', 'AI meal planner', 'ChatGPT tax', 'AI helped my mom', 'ChatGPT landlord', 'AI negotiate', 'ChatGPT itinerary help', 'AI for my parents', 'Claude for my family', 'Gemini trip planner'];
   for (const q of storyQueries) {
     try {
-      for (const h of await hnSearch(q, 'story', 15, since)) {
+      for (const h of await hnSearch(q, 'story', 20, since)) {
         out.push({
           title: h.title || '',
           text: stripHtml(h.story_text).slice(0, 1500),
           url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+          createdAt: h.created_at_i || 0,
           sourceName: 'Hacker News',
         });
       }
@@ -116,27 +125,29 @@ async function fetchHackerNews() {
 
   // Ask HN：真人提问/分享里常有日常用法
   try {
-    for (const h of await hnSearch('AI agent', 'ask_hn', 20, since)) {
+    for (const h of await hnSearch('AI agent', 'ask_hn', 30, since)) {
       out.push({
         title: h.title || '',
         text: stripHtml(h.story_text).slice(0, 1500),
         url: `https://news.ycombinator.com/item?id=${h.objectID}`,
+        createdAt: h.created_at_i || 0,
         sourceName: 'Hacker News Ask HN',
       });
     }
   } catch { /* 补充来源失败不影响主来源 */ }
 
   // 评论：真人在评论里讲「我用 X 办成了某事」，正文即案例本身
-  const commentQueries = ['I used ChatGPT to', 'ChatGPT helped me', 'I used Claude to', 'used AI to', 'AI saved me', 'my mom ChatGPT', 'ChatGPT for my', 'ChatGPT spreadsheet', 'ChatGPT resume', 'Claude helped me write', 'Gemini helped me', 'AI agent for my', 'ChatGPT meal plan', 'ChatGPT budget', 'used Claude to', 'my wife ChatGPT', 'ChatGPT homework', 'ChatGPT contract', 'my dad ChatGPT', 'my parents ChatGPT', 'ChatGPT helped my', 'AI planned my trip', 'used Gemini to', 'ChatGPT translated', 'AI helped me write', 'ChatGPT itinerary', 'my kid ChatGPT', 'ChatGPT cover letter', 'AI booked my'];
+  const commentQueries = ['I used ChatGPT to', 'ChatGPT helped me', 'I used Claude to', 'used AI to', 'AI saved me', 'my mom ChatGPT', 'ChatGPT for my', 'ChatGPT spreadsheet', 'ChatGPT resume', 'Claude helped me write', 'Gemini helped me', 'AI agent for my', 'ChatGPT meal plan', 'ChatGPT budget', 'used Claude to', 'my wife ChatGPT', 'ChatGPT homework', 'ChatGPT contract', 'my dad ChatGPT', 'my parents ChatGPT', 'ChatGPT helped my', 'AI planned my trip', 'used Gemini to', 'ChatGPT translated', 'AI helped me write', 'ChatGPT itinerary', 'my kid ChatGPT', 'ChatGPT cover letter', 'AI booked my', 'my grandmother ChatGPT', 'my grandma AI', 'ChatGPT helped my mom', 'ChatGPT helped my dad', 'AI helped my parents', 'ChatGPT wedding speech', 'AI gift ideas', 'ChatGPT workout plan', 'AI diet plan', 'ChatGPT tax return', 'AI refund', 'ChatGPT landlord email', 'Claude spreadsheet', 'Gemini spreadsheet', 'Claude resume', 'Gemini itinerary', 'Grok helped me', 'AI for my business', 'ChatGPT small business', 'ChatGPT recipe', 'AI homework help', 'ChatGPT study plan', 'Claude meal plan', 'ChatGPT insurance', 'AI visa application'];
   for (const q of commentQueries) {
     try {
-      for (const h of await hnSearch(q, 'comment', 15, since)) {
+      for (const h of await hnSearch(q, 'comment', 20, since)) {
         const text = stripHtml(h.comment_text).slice(0, 1500);
         if (text.length < 80) continue; // 太短的评论没有案例信息
         out.push({
           title: (h.story_title || text.slice(0, 60)).trim(),
           text,
           url: `https://news.ycombinator.com/item?id=${h.objectID}`,
+          createdAt: h.created_at_i || 0,
           sourceName: 'Hacker News 评论',
         });
       }
@@ -174,6 +185,11 @@ function candidateScore(c) {
   if (/\b(i|my|we|our)\b/.test(hay)) score += 2; // 第一人称真人叙述
   for (const w of EVERYDAY_WORDS) if (hay.includes(w)) score += 1;
   if (c.sourceName.includes('评论')) score += 1; // 评论多为亲身经历
+  // 新鲜度加分（v4）：窗口放宽到 120 天后，新帖优先、旧帖作后备
+  if (c.createdAt) {
+    const ageDays = (Date.now() / 1000 - c.createdAt) / 86400;
+    if (ageDays < 7) score += 3; else if (ageDays < 30) score += 2; else if (ageDays < 60) score += 1;
+  }
   for (const p of DONE_PATTERNS) if (p.test(text)) score += 6; // 完成式叙述：最强信号
   for (const w of OPINION_WORDS) if (hay.includes(w)) score -= 3; // 观点/新闻帖压下去
   if (/\b(i agree|i disagree|i think|i believe|in my opinion|honestly,? the whole)\b/.test(text)) score -= 8;
@@ -345,6 +361,7 @@ async function main() {
 
   if (!apiKey) {
     console.log('[collect] 未设置 GEMINI_API_KEY，本次跳过正式采集（站长在 GitHub Secrets 添加后自动生效）。');
+    writeLastRun({ status: 'skipped-no-key', candidates: candidates.length, added: 0 });
     return;
   }
 
@@ -372,6 +389,7 @@ async function main() {
   }
 
   console.log(`[collect] 本次汇总：评估 ${stats.evaluated} 条，模型判不合格 ${stats.skipped} 条，模型错误 ${stats.modelErrors} 次，格式不合格 ${stats.invalid} 条，新增 ${added.length} 条。`);
+  writeLastRun({ status: 'ok', candidates: candidates.length, evaluated: stats.evaluated, skipped: stats.skipped, modelErrors: stats.modelErrors, invalid: stats.invalid, added: added.length, addedTitles: added.map((a) => a.title) });
   if (!added.length) console.log('[collect] 今天没有合格的新用例，数据文件保持不变。');
 }
 
