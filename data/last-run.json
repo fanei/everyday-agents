@@ -1,15 +1,18 @@
 {
-  "ranAt": "2026-12-11T12:22:31.956Z",
-  "date": "2026-12-11",
+  "ranAt": "2026-12-12T12:44:31.132Z",
+  "date": "2026-12-12",
   "status": "ok",
-  "candidates": 334,
-  "evaluated": 90,
-  "skipped": 88,
-  "modelErrors": 4,
+  "candidates": 322,
+  "evaluated": 78,
+  "skipped": 73,
+  "modelErrors": 5,
   "invalid": 0,
-  "added": 2,
+  "added": 5,
   "addedTitles": [
-    "用Claude自制外语动词学习表",
-    "用AI过滤冗余搜索结果精准寻找硬件"
+    "用贝叶斯分析推测人物历史动机",
+    "用Claude协作写完短篇小说",
+    "用AI深扒医学论文背后的利益关联",
+    "用AI指导完成电脑硬件与厨房水管维修",
+    "用AI处理机器人赛事日程与排位"
   ]
 }
