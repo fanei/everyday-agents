@@ -1,18 +1,14 @@
 {
-  "ranAt": "2026-12-12T12:44:31.132Z",
-  "date": "2026-12-12",
+  "ranAt": "2026-12-13T10:21:08.013Z",
+  "date": "2026-12-13",
   "status": "ok",
-  "candidates": 322,
-  "evaluated": 78,
-  "skipped": 73,
-  "modelErrors": 5,
+  "candidates": 329,
+  "evaluated": 90,
+  "skipped": 89,
+  "modelErrors": 3,
   "invalid": 0,
-  "added": 5,
+  "added": 1,
   "addedTitles": [
-    "用贝叶斯分析推测人物历史动机",
-    "用Claude协作写完短篇小说",
-    "用AI深扒医学论文背后的利益关联",
-    "用AI指导完成电脑硬件与厨房水管维修",
-    "用AI处理机器人赛事日程与排位"
+    "用AI整理50多份医疗报告"
   ]
 }

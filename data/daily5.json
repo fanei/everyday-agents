@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "slugs": [
+    "organize-medical-records-with-ai",
     "ai-agent-robotics-event-ranking",
     "chatgpt-guided-home-and-pc-repair",
     "gemini-analyze-medical-study-bias",
-    "co-write-short-story-with-claude",
-    "bayesian-biography-analysis-gemini"
+    "co-write-short-story-with-claude"
   ]
 }
