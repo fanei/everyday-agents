@@ -1,14 +1,14 @@
 {
-  "ranAt": "2026-12-14T11:05:12.849Z",
-  "date": "2026-12-14",
+  "ranAt": "2026-12-15T17:18:10.301Z",
+  "date": "2026-12-16",
   "status": "ok",
-  "candidates": 329,
-  "evaluated": 90,
-  "skipped": 89,
-  "modelErrors": 3,
+  "candidates": 328,
+  "evaluated": 68,
+  "skipped": 67,
+  "modelErrors": 14,
   "invalid": 0,
   "added": 1,
   "addedTitles": [
-    "用AI修复老气枪图纸并查询零件"
+    "用AI比对长篇手册快速维权投诉"
   ]
 }
