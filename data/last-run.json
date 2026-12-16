@@ -1,14 +1,16 @@
 {
-  "ranAt": "2026-12-15T17:18:10.301Z",
+  "ranAt": "2026-12-16T10:31:39.879Z",
   "date": "2026-12-16",
   "status": "ok",
-  "candidates": 328,
-  "evaluated": 68,
-  "skipped": 67,
-  "modelErrors": 14,
+  "candidates": 323,
+  "evaluated": 90,
+  "skipped": 87,
+  "modelErrors": 12,
   "invalid": 0,
-  "added": 1,
+  "added": 3,
   "addedTitles": [
-    "用AI比对长篇手册快速维权投诉"
+    "用ChatGPT把歌曲翻译成键盘乐谱",
+    "用Gemini辅助健康沟通与生活决策",
+    "用ChatGPT规划全家人的生活琐事"
   ]
 }
