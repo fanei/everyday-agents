@@ -1,16 +1,12 @@
 {
-  "ranAt": "2026-12-16T10:31:39.879Z",
-  "date": "2026-12-16",
+  "ranAt": "2026-12-17T03:37:02.105Z",
+  "date": "2026-12-17",
   "status": "ok",
-  "candidates": 323,
+  "candidates": 319,
   "evaluated": 90,
-  "skipped": 87,
-  "modelErrors": 12,
+  "skipped": 90,
+  "modelErrors": 2,
   "invalid": 0,
-  "added": 3,
-  "addedTitles": [
-    "用ChatGPT把歌曲翻译成键盘乐谱",
-    "用Gemini辅助健康沟通与生活决策",
-    "用ChatGPT规划全家人的生活琐事"
-  ]
+  "added": 0,
+  "addedTitles": []
 }
