@@ -1,12 +1,18 @@
 {
-  "ranAt": "2026-12-17T03:37:02.105Z",
-  "date": "2026-12-17",
+  "ranAt": "2026-12-18T02:54:28.220Z",
+  "date": "2026-12-18",
   "status": "ok",
-  "candidates": 319,
-  "evaluated": 90,
-  "skipped": 90,
-  "modelErrors": 2,
+  "candidates": 320,
+  "evaluated": 68,
+  "skipped": 63,
+  "modelErrors": 8,
   "invalid": 0,
-  "added": 0,
-  "addedTitles": []
+  "added": 5,
+  "addedTitles": [
+    "用AI快速溯源文章引用的学术论文",
+    "用ChatGPT当导游规划旅行路线",
+    "利用AI语音对话进行家庭项目头脑风暴",
+    "用AI生成高情商回复，化解伴侣情绪危机",
+    "用AI找回记忆中模糊的网站"
+  ]
 }
