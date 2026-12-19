@@ -1,18 +1,15 @@
 {
-  "ranAt": "2026-12-18T02:54:28.220Z",
-  "date": "2026-12-18",
+  "ranAt": "2026-12-19T02:47:08.997Z",
+  "date": "2026-12-19",
   "status": "ok",
-  "candidates": 320,
-  "evaluated": 68,
-  "skipped": 63,
-  "modelErrors": 8,
+  "candidates": 316,
+  "evaluated": 51,
+  "skipped": 49,
+  "modelErrors": 5,
   "invalid": 0,
-  "added": 5,
+  "added": 2,
   "addedTitles": [
-    "用AI快速溯源文章引用的学术论文",
-    "用ChatGPT当导游规划旅行路线",
-    "利用AI语音对话进行家庭项目头脑风暴",
-    "用AI生成高情商回复，化解伴侣情绪危机",
-    "用AI找回记忆中模糊的网站"
+    "一人咨询公司用AI处理记账开票",
+    "用AI解决Linux游戏运行和显示问题"
   ]
 }
