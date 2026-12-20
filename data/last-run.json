@@ -1,15 +1,14 @@
 {
-  "ranAt": "2026-12-19T02:47:08.997Z",
-  "date": "2026-12-19",
+  "ranAt": "2026-12-20T02:25:24.151Z",
+  "date": "2026-12-20",
   "status": "ok",
-  "candidates": 316,
-  "evaluated": 51,
-  "skipped": 49,
-  "modelErrors": 5,
+  "candidates": 320,
+  "evaluated": 55,
+  "skipped": 54,
+  "modelErrors": 3,
   "invalid": 0,
-  "added": 2,
+  "added": 1,
   "addedTitles": [
-    "一人咨询公司用AI处理记账开票",
-    "用AI解决Linux游戏运行和显示问题"
+    "用ChatGPT找回谷歌搜不到的旧游戏反作弊资料"
   ]
 }
