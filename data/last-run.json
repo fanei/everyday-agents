@@ -1,14 +1,18 @@
 {
-  "ranAt": "2026-12-20T02:25:24.151Z",
-  "date": "2026-12-20",
+  "ranAt": "2026-12-21T02:37:11.362Z",
+  "date": "2026-12-21",
   "status": "ok",
-  "candidates": 320,
-  "evaluated": 55,
-  "skipped": 54,
-  "modelErrors": 3,
+  "candidates": 314,
+  "evaluated": 31,
+  "skipped": 26,
+  "modelErrors": 7,
   "invalid": 0,
-  "added": 1,
+  "added": 5,
   "addedTitles": [
-    "用ChatGPT找回谷歌搜不到的旧游戏反作弊资料"
+    "几小时学会KiCad并完成打样",
+    "利用AI分析视频线索定位目标地点",
+    "利用AI查找投诉入口，举报游戏诱导消费",
+    "用 AI 优化个人国债投资策略",
+    "用AI分析焊接照片优化DIY技巧"
   ]
 }
