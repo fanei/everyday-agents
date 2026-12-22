@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "slugs": [
+    "claude-agent-ubuntu-dual-boot",
     "ai-soldering-feedback",
     "ai-bond-strategy-analysis",
     "report-game-dark-patterns-to-ag",
-    "locate-bar-from-documentary-interview",
-    "learn-kicad-pcb-design-in-hours"
+    "locate-bar-from-documentary-interview"
   ]
 }

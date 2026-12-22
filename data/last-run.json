@@ -1,18 +1,14 @@
 {
-  "ranAt": "2026-12-21T02:37:11.362Z",
-  "date": "2026-12-21",
+  "ranAt": "2026-12-22T04:17:55.773Z",
+  "date": "2026-12-22",
   "status": "ok",
-  "candidates": 314,
-  "evaluated": 31,
-  "skipped": 26,
-  "modelErrors": 7,
-  "invalid": 0,
-  "added": 5,
+  "candidates": 323,
+  "evaluated": 90,
+  "skipped": 88,
+  "modelErrors": 4,
+  "invalid": 1,
+  "added": 1,
   "addedTitles": [
-    "几小时学会KiCad并完成打样",
-    "利用AI分析视频线索定位目标地点",
-    "利用AI查找投诉入口，举报游戏诱导消费",
-    "用 AI 优化个人国债投资策略",
-    "用AI分析焊接照片优化DIY技巧"
+    "用Claude远程分区装双系统"
   ]
 }
