@@ -1,14 +1,12 @@
 {
-  "ranAt": "2026-12-22T04:17:55.773Z",
-  "date": "2026-12-22",
+  "ranAt": "2026-12-23T03:45:36.673Z",
+  "date": "2026-12-23",
   "status": "ok",
-  "candidates": 323,
+  "candidates": 330,
   "evaluated": 90,
-  "skipped": 88,
+  "skipped": 90,
   "modelErrors": 4,
-  "invalid": 1,
-  "added": 1,
-  "addedTitles": [
-    "用Claude远程分区装双系统"
-  ]
+  "invalid": 0,
+  "added": 0,
+  "addedTitles": []
 }
