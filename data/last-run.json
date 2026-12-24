@@ -1,12 +1,14 @@
 {
-  "ranAt": "2026-12-23T03:45:36.673Z",
-  "date": "2026-12-23",
+  "ranAt": "2026-12-24T03:57:57.521Z",
+  "date": "2026-12-24",
   "status": "ok",
-  "candidates": 330,
-  "evaluated": 90,
-  "skipped": 90,
-  "modelErrors": 4,
+  "candidates": 323,
+  "evaluated": 59,
+  "skipped": 58,
+  "modelErrors": 8,
   "invalid": 0,
-  "added": 0,
-  "addedTitles": []
+  "added": 1,
+  "addedTitles": [
+    "个体电工用AI搞定税收补贴与合同维权"
+  ]
 }
