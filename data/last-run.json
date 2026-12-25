@@ -1,14 +1,15 @@
 {
-  "ranAt": "2026-12-24T03:57:57.521Z",
-  "date": "2026-12-24",
+  "ranAt": "2026-12-25T03:39:04.529Z",
+  "date": "2026-12-25",
   "status": "ok",
-  "candidates": 323,
-  "evaluated": 59,
-  "skipped": 58,
-  "modelErrors": 8,
+  "candidates": 321,
+  "evaluated": 73,
+  "skipped": 71,
+  "modelErrors": 3,
   "invalid": 0,
-  "added": 1,
+  "added": 2,
   "addedTitles": [
-    "个体电工用AI搞定税收补贴与合同维权"
+    "手机发指令远程下载文件到电脑",
+    "用Claude写了款日式庭院文鸟屏保"
   ]
 }
