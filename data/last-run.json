@@ -1,15 +1,12 @@
 {
-  "ranAt": "2026-12-25T03:39:04.529Z",
-  "date": "2026-12-25",
+  "ranAt": "2026-12-26T03:24:13.294Z",
+  "date": "2026-12-26",
   "status": "ok",
-  "candidates": 321,
-  "evaluated": 73,
-  "skipped": 71,
-  "modelErrors": 3,
+  "candidates": 325,
+  "evaluated": 90,
+  "skipped": 90,
+  "modelErrors": 4,
   "invalid": 0,
-  "added": 2,
-  "addedTitles": [
-    "手机发指令远程下载文件到电脑",
-    "用Claude写了款日式庭院文鸟屏保"
-  ]
+  "added": 0,
+  "addedTitles": []
 }
