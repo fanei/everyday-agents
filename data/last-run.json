@@ -1,12 +1,14 @@
 {
-  "ranAt": "2026-12-26T03:24:13.294Z",
-  "date": "2026-12-26",
+  "ranAt": "2026-12-27T03:08:13.045Z",
+  "date": "2026-12-27",
   "status": "ok",
-  "candidates": 325,
-  "evaluated": 90,
-  "skipped": 90,
-  "modelErrors": 4,
+  "candidates": 320,
+  "evaluated": 7,
+  "skipped": 6,
+  "modelErrors": 5,
   "invalid": 0,
-  "added": 0,
-  "addedTitles": []
+  "added": 1,
+  "addedTitles": [
+    "用Claude将数学猜想整理成论文"
+  ]
 }
