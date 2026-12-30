@@ -1,12 +1,14 @@
 {
-  "ranAt": "2026-12-29T05:00:18.559Z",
-  "date": "2026-12-29",
+  "ranAt": "2026-12-30T03:55:31.358Z",
+  "date": "2026-12-30",
   "status": "ok",
-  "candidates": 331,
+  "candidates": 328,
   "evaluated": 90,
-  "skipped": 90,
-  "modelErrors": 3,
+  "skipped": 89,
+  "modelErrors": 7,
   "invalid": 0,
-  "added": 0,
-  "addedTitles": []
+  "added": 1,
+  "addedTitles": [
+    "用Claude设计3D打印零件修复坏掉的工具"
+  ]
 }
