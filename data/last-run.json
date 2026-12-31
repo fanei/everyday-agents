@@ -1,14 +1,15 @@
 {
-  "ranAt": "2026-12-30T03:55:31.358Z",
-  "date": "2026-12-30",
+  "ranAt": "2026-12-31T04:10:16.216Z",
+  "date": "2026-12-31",
   "status": "ok",
-  "candidates": 328,
-  "evaluated": 90,
-  "skipped": 89,
-  "modelErrors": 7,
+  "candidates": 330,
+  "evaluated": 71,
+  "skipped": 69,
+  "modelErrors": 3,
   "invalid": 0,
-  "added": 1,
+  "added": 2,
   "addedTitles": [
-    "用Claude设计3D打印零件修复坏掉的工具"
+    "零散笔记深夜速成长篇博文",
+    "用AI苏格拉底对话深度读名著"
   ]
 }

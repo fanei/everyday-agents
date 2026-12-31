@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "slugs": [
+    "ai-socratic-dialogue-reading-companion",
+    "claude-outline-to-blog-post",
     "ai-claude-3d-printer-broken-handle",
     "chatgpt-escape-room-game",
-    "math-hypothesis-paper-with-claude",
-    "claude-macos-bird-screensaver",
-    "phone-claude-remote-save-file-to-mac"
+    "math-hypothesis-paper-with-claude"
   ]
 }
