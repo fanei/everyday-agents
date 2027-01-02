@@ -1,11 +1,11 @@
 {
-  "ranAt": "2027-01-01T04:07:40.198Z",
-  "date": "2027-01-01",
+  "ranAt": "2027-01-02T03:54:38.989Z",
+  "date": "2027-01-02",
   "status": "ok",
-  "candidates": 329,
+  "candidates": 326,
   "evaluated": 90,
   "skipped": 90,
-  "modelErrors": 6,
+  "modelErrors": 7,
   "invalid": 0,
   "added": 0,
   "addedTitles": []
